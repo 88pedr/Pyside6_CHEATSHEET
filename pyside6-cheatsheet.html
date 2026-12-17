@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PySide6 Cheat Sheet</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #4b5563;
+    --line: #d1d5db;
+    --accent: #0f766e;
+    --accent2: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --code: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink); background: var(--bg);
+    font-size: 11px; line-height: 1.35;
+  }
+  h1 {
+    margin: 0 0 4px 0; font-size: 28px; color: #0f172a;
+    letter-spacing: 0.2px;
+  }
+  .subtitle {
+    margin: 0 0 14px 0; color: var(--muted); font-size: 12px;
+  }
+  .meta {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 14px; color: var(--muted); font-size: 10px;
+  }
+  .meta span { background: #e5eef5; padding: 3px 8px; border-radius: 999px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    break-inside: avoid;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: var(--accent);
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+  }
+  .card h3 {
+    margin: 8px 0 4px 0;
+    font-size: 11px;
+    color: var(--accent2);
+  }
+  .card h3:first-of-type { margin-top: 0; }
+  ul { margin: 4px 0 0 0; padding-left: 14px; }
+  li { margin: 2px 0; }
+  p { margin: 4px 0; }
+  code, pre {
+    font-family: "DejaVu Sans Mono", Consolas, "Courier New", monospace;
+    font-size: 9.5px;
+  }
+  pre {
+    margin: 4px 0 6px 0;
+    padding: 6px 7px;
+    background: var(--code);
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .k { color: #7c2d12; font-weight: 700; }
+  .m { color: #334155; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 10px;
+  }
+  th, td {
+    border: 1px solid #dbe3ea; padding: 3px 4px; vertical-align: top;
+    text-align: left;
+  }
+  th { background: #eff6ff; color: #1e3a8a; }
+  .note {
+    background: #fff7ed; border-left: 3px solid #fb923c;
+    padding: 5px 7px; margin: 6px 0; color: #7c2d12;
+  }
+  .small { color: var(--muted); font-size: 9.5px; }
+  .two-col { columns: 2; column-gap: 10px; }
+  .span-2 { grid-column: span 2; }
+  .span-4 { grid-column: span 4; }
+  footer {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 10px;
+  }
+  @media print {
+    body { background: white; padding: 8px; font-size: 9px; }
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .card { box-shadow: none; padding: 7px; }
+    pre { font-size: 8.2px; }
+    a { color: inherit; text-decoration: none; }
+  }
+  @media (max-width: 1400px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .span-4 { grid-column: span 3; } }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span-2,.span-4 { grid-column: span 2; } }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .span-2,.span-4 { grid-column: span 1; } }
+</style>
+</head>
+<body>
+  <h1>PySide6 Cheat Sheet</h1>
+  <p class="subtitle">Referência prática para criar aplicações desktop com Qt for Python (Qt 6 / PySide6). Modelo compacto para consulta rápida.</p>
+  <div class="meta">
+    <span>Qt for Python / PySide6</span>
+    <span>Base: documentação oficial Qt for Python 6</span>
+    <span>Foco: QtWidgets, Signals/Slots, Layouts, MainWindow, Model/View</span>
+    <span>Atualizado: 2026-03</span>
+  </div>
+
+  <div class="grid">
+
+    <section class="card">
+      <h2>1. Instalação e imports</h2>
+      <h3>Instalar</h3>
+      <pre>pip install PySide6
+# ou
+python -m pip install --upgrade PySide6</pre>
+      <h3>Imports comuns</h3>
+      <pre>import sys
+from PySide6 import QtCore, QtGui, QtWidgets
+
+# Imports específicos (opcional)
+from PySide6.QtCore import Qt, Slot, Signal, QTimer
+from PySide6.QtWidgets import (
+    QApplication, QWidget, QMainWindow,
+    QPushButton, QLabel, QLineEdit
+)</pre>
+      <h3>Verificar versão</h3>
+      <pre>import PySide6
+from PySide6.QtCore import __version__
+print(PySide6.__version__)
+print(__version__)  # versão do Qt</pre>
+      <div class="note"><strong>Dica:</strong> prefira <code>sys.argv</code> ao criar <code>QApplication</code>.</div>
+    </section>
+
+    <section class="card">
+      <h2>2. App mínima (modelo base)</h2>
+      <pre>import sys, random
+from PySide6 import QtCore, QtWidgets
+
+class MyWidget(QtWidgets.QWidget):
+    def __init__(self):
+        super().__init__()  # inicializa QWidget
+        self.hello = ["Olá", "Hello", "Hola"]
+        self.button = QtWidgets.QPushButton("Clique")
+        self.label = QtWidgets.QLabel("Texto",
+            alignment=QtCore.Qt.AlignCenter)
+        self.layout = QtWidgets.QVBoxLayout(self)
+        self.layout.addWidget(self.label)
+        self.layout.addWidget(self.button)
+        self.button.clicked.connect(self.magic)
+
+    @QtCore.Slot()
+    def magic(self):
+        self.label.setText(random.choice(self.hello))
+
+if __name__ == "__main__":
+    app = QtWidgets.QApplication(sys.argv)
+    w = MyWidget()
+    w.resize(400, 200)
+    w.show()
+    sys.exit(app.exec())</pre>
+      <p class="small"><strong>Fluxo:</strong> cria app &rarr; cria widgets &rarr; conecta sinais &rarr; show &rarr; exec() (event loop).</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Módulos principais</h2>
+      <table>
+        <tr><th>Módulo</th><th>Uso</th></tr>
+        <tr><td><code>QtCore</code></td><td>QObject, sinais/slots, timers, datas, threads, arquivos, settings, modelos base</td></tr>
+        <tr><td><code>QtGui</code></td><td>Fontes, cores, ícones, imagens, pintura, eventos, ações, cursores</td></tr>
+        <tr><td><code>QtWidgets</code></td><td>Widgets clássicos: botões, janelas, layouts, dialogs, tabelas</td></tr>
+        <tr><td><code>QtSql</code></td><td>Banco de dados (QSqlDatabase, QSqlQuery, modelos SQL)</td></tr>
+        <tr><td><code>QtNetwork</code></td><td>HTTP, sockets, TCP/UDP, acesso de rede</td></tr>
+        <tr><td><code>QtMultimedia</code></td><td>Áudio/vídeo, reprodução e captura</td></tr>
+        <tr><td><code>QtMultimediaWidgets</code></td><td>Widget de vídeo</td></tr>
+        <tr><td><code>QtQml / QtQuick</code></td><td>UI declarativa com QML</td></tr>
+        <tr><td><code>QtQuickWidgets</code></td><td>Hospedar QML em app Widgets</td></tr>
+        <tr><td><code>QtWebEngineWidgets</code></td><td>Navegador/webview (Chromium)</td></tr>
+        <tr><td><code>QtCharts</code></td><td>Gráficos</td></tr>
+        <tr><td><code>QtSvg / QtSvgWidgets</code></td><td>Renderização SVG</td></tr>
+        <tr><td><code>QtPrintSupport</code></td><td>Impressão e diálogo de impressão</td></tr>
+        <tr><td><code>QtTest</code></td><td>Testes de GUI</td></tr>
+        <tr><td><code>QtConcurrent</code></td><td>Execução paralela de alto nível</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Hierarquia e conceitos</h2>
+      <h3>Hierarquia básica</h3>
+      <pre>QObject
+ └─ QWidget (visual)
+     ├─ QMainWindow
+     ├─ QDialog
+     ├─ QFrame / QLabel
+     ├─ QAbstractButton
+     │   ├─ QPushButton
+     │   ├─ QToolButton
+     │   ├─ QCheckBox
+     │   └─ QRadioButton
+     ├─ QLineEdit
+     ├─ QComboBox
+     └─ ...
+
+QObject (não visual)
+ ├─ QTimer
+ ├─ QThread
+ ├─ QAbstractItemModel
+ └─ ...</pre>
+      <h3>Pai/filho (parent)</h3>
+      <pre>parent = QWidget()
+child = QPushButton("OK", parent) # filho
+# Ao destruir parent, filhos são destruídos.
+# Layout também define parent automaticamente.</pre>
+      <h3>QObject: nome e propriedades</h3>
+      <pre>obj.setObjectName("meuBotao")
+obj.objectName()
+obj.setProperty("nivel", 10)
+obj.property("nivel")</pre>
+    </section>
+    <section class="card">
+      <h2>5. Widgets mais usados</h2>
+      <table>
+        <tr><th>Widget</th><th>Uso</th></tr>
+        <tr><td><code>QWidget</code></td><td>Base / container</td></tr>
+        <tr><td><code>QMainWindow</code></td><td>Janela com menu, toolbar, status bar, dock</td></tr>
+        <tr><td><code>QDialog</code></td><td>Janela modal/não modal</td></tr>
+        <tr><td><code>QLabel</code></td><td>Texto/imagem</td></tr>
+        <tr><td><code>QPushButton</code></td><td>Botão de ação</td></tr>
+        <tr><td><code>QLineEdit</code></td><td>Texto de 1 linha</td></tr>
+        <tr><td><code>QTextEdit</code></td><td>Texto rico multilinha</td></tr>
+        <tr><td><code>QPlainTextEdit</code></td><td>Texto simples multilinha</td></tr>
+        <tr><td><code>QCheckBox</code></td><td>Marcar/desmarcar</td></tr>
+        <tr><td><code>QRadioButton</code></td><td>Escolha exclusiva</td></tr>
+        <tr><td><code>QComboBox</code></td><td>Lista suspensa</td></tr>
+        <tr><td><code>QSpinBox</code></td><td>Inteiro</td></tr>
+        <tr><td><code>QDoubleSpinBox</code></td><td>Decimal</td></tr>
+        <tr><td><code>QSlider</code></td><td>Valor por deslize</td></tr>
+        <tr><td><code>QProgressBar</code></td><td>Progresso</td></tr>
+        <tr><td><code>QListWidget</code></td><td>Lista simples</td></tr>
+        <tr><td><code>QTableWidget</code></td><td>Tabela simples</td></tr>
+        <tr><td><code>QTreeWidget</code></td><td>Árvore simples</td></tr>
+        <tr><td><code>QTabWidget</code></td><td>Abas</td></tr>
+        <tr><td><code>QStackedWidget</code></td><td>Páginas (sem abas visíveis)</td></tr>
+        <tr><td><code>QGroupBox</code></td><td>Grupo com título</td></tr>
+        <tr><td><code>QScrollArea</code></td><td>Área rolável</td></tr>
+        <tr><td><code>QSplitter</code></td><td>Divisor ajustável</td></tr>
+        <tr><td><code>QToolBar</code></td><td>Barra de ferramentas</td></tr>
+        <tr><td><code>QStatusBar</code></td><td>Barra de status</td></tr>
+        <tr><td><code>QMenuBar / QMenu</code></td><td>Menus</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>6. Métodos comuns de widgets</h2>
+      <h3>Exibição / estado</h3>
+      <pre>w.show(); w.hide(); w.close()
+w.setVisible(True)
+w.setEnabled(False)
+w.isEnabled(); w.isVisible()
+w.setFocus()
+w.raise_(); w.lower()</pre>
+      <h3>Tamanho / posição</h3>
+      <pre>w.resize(800, 600)
+w.setFixedSize(400, 300)
+w.setMinimumSize(200, 100)
+w.setMaximumWidth(900)
+w.setGeometry(x, y, largura, altura)
+w.move(100, 100)
+w.sizeHint()      # tamanho recomendado
+w.adjustSize()</pre>
+      <h3>Texto / valor</h3>
+      <pre>label.setText("Olá"); label.text()
+line.setText("abc"); line.text(); line.clear()
+check.isChecked(); check.setChecked(True)
+spin.value(); spin.setValue(10)
+combo.currentText(); combo.currentIndex()</pre>
+      <h3>Estilo / identidade</h3>
+      <pre>w.setWindowTitle("Minha App")
+w.setToolTip("Dica")
+w.setStatusTip("Mensagem na status bar")
+w.setStyleSheet("color: red;")
+w.setFont(QtGui.QFont("Arial", 12))
+w.setObjectName("nome")</pre>
+      <h3>Margens/políticas (útil)</h3>
+      <pre>from PySide6.QtWidgets import QSizePolicy
+w.setSizePolicy(QSizePolicy.Expanding,
+                QSizePolicy.Fixed)</pre>
+    </section>
+
+    <section class="card">
+      <h2>7. Layouts (organização)</h2>
+      <h3>Tipos</h3>
+      <table>
+        <tr><th>Layout</th><th>Uso</th></tr>
+        <tr><td><code>QVBoxLayout</code></td><td>Vertical</td></tr>
+        <tr><td><code>QHBoxLayout</code></td><td>Horizontal</td></tr>
+        <tr><td><code>QGridLayout</code></td><td>Grade (linha, coluna)</td></tr>
+        <tr><td><code>QFormLayout</code></td><td>Formulário (rótulo + campo)</td></tr>
+        <tr><td><code>QStackedLayout</code></td><td>Pilha de páginas</td></tr>
+      </table>
+      <h3>Uso básico</h3>
+      <pre>layout = QtWidgets.QVBoxLayout(self) # aplica no widget
+layout.addWidget(label)
+layout.addWidget(button)
+
+# ou
+layout = QtWidgets.QVBoxLayout()
+container.setLayout(layout)</pre>
+      <h3>API útil</h3>
+      <pre>layout.addWidget(w)
+layout.addLayout(outro_layout)
+layout.addStretch(1)          # espaço flexível
+layout.addSpacing(10)         # espaço fixo
+layout.setContentsMargins(8,8,8,8)
+layout.setSpacing(6)
+
+# Grid
+grid.addWidget(w, linha, coluna)
+grid.addWidget(w, 0, 0, 1, 2) # rowSpan, colSpan
+
+# Form
+form.addRow("Nome:", QLineEdit())
+form.addRow("Idade:", QSpinBox())</pre>
+      <div class="note"><strong>Evite</strong> chamar atributo de <code>self.layout</code> se precisar do método <code>self.layout()</code>; prefira <code>self.main_layout</code>.</div>
+    </section>
+
+    <section class="card">
+      <h2>8. Signals &amp; Slots</h2>
+      <h3>Conectar sinal a slot</h3>
+      <pre>button.clicked.connect(self.on_click)
+
+@QtCore.Slot()
+def on_click(self):
+    print("clicou")</pre>
+      <h3>Regras importantes</h3>
+      <ul>
+        <li>Passe a <strong>referência</strong> da função: <code>connect(self.fn)</code></li>
+        <li>Não chame: <code>connect(self.fn())</code> (errado)</li>
+        <li>Um sinal pode ter vários slots; vários sinais podem ir ao mesmo slot.</li>
+      </ul>
+      <h3>Assinaturas comuns</h3>
+      <pre>line.textChanged.connect(self.on_text)   # str
+combo.currentIndexChanged.connect(self.on_i) # int
+check.toggled.connect(self.on_toggle)    # bool
+slider.valueChanged.connect(self.on_val) # int
+
+@Slot(str)
+def on_text(self, text): ...</pre>
+      <h3>Lambda (com cuidado)</h3>
+      <pre>btn.clicked.connect(lambda: self.set_val(42))
+# cuidado com captura de variável em loops:
+for i in range(3):
+    b.clicked.connect(lambda checked=False, i=i: print(i))</pre>
+      <h3>Sinal personalizado</h3>
+      <pre>class Worker(QtCore.QObject):
+    finished = QtCore.Signal(str)   # define sinal
+    progress = QtCore.Signal(int)
+
+    def run(self):
+        self.progress.emit(50)
+        self.finished.emit("ok")</pre>
+      <h3>Desconectar</h3>
+      <pre>button.clicked.disconnect(self.on_click)
+# ou desconecta todos (use com cautela)
+button.clicked.disconnect()</pre>
+    </section>
+    <section class="card">
+      <h2>9. Eventos (event handling)</h2>
+      <h3>Sobrescrever eventos</h3>
+      <pre>class MyWidget(QtWidgets.QWidget):
+    def closeEvent(self, event: QtGui.QCloseEvent):
+        if self.dirty:
+            event.ignore()   # cancela fechamento
+        else:
+            event.accept()
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent):
+        if event.key() == QtCore.Qt.Key_Escape:
+            self.close()
+        super().keyPressEvent(event)
+
+    def mousePressEvent(self, event: QtGui.QMouseEvent):
+        pos = event.position()  # QPointF
+        print(pos.x(), pos.y())</pre>
+      <h3>Eventos comuns</h3>
+      <table>
+        <tr><th>Método</th><th>Quando</th></tr>
+        <tr><td><code>mousePressEvent</code></td><td>Clique do mouse</td></tr>
+        <tr><td><code>mouseMoveEvent</code></td><td>Movimento do mouse</td></tr>
+        <tr><td><code>mouseReleaseEvent</code></td><td>Soltar botão</td></tr>
+        <tr><td><code>keyPressEvent</code></td><td>Tecla pressionada</td></tr>
+        <tr><td><code>resizeEvent</code></td><td>Widget redimensionado</td></tr>
+        <tr><td><code>paintEvent</code></td><td>Precisa redesenhar</td></tr>
+        <tr><td><code>closeEvent</code></td><td>Janela fechando</td></tr>
+        <tr><td><code>showEvent</code></td><td>Widget exibido</td></tr>
+        <tr><td><code>focusInEvent</code></td><td>Ganhou foco</td></tr>
+      </table>
+      <h3>Event filter</h3>
+      <pre>self.line.installEventFilter(self)
+
+def eventFilter(self, obj, event):
+    if obj is self.line and event.type() == QtCore.QEvent.KeyPress:
+        print("tecla na line")
+    return super().eventFilter(obj, event)</pre>
+    </section>
+
+    <section class="card">
+      <h2>10. QMainWindow</h2>
+      <pre>class Main(QtWidgets.QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("App")
+        self.resize(900, 600)
+
+        # Widget central (obrigatório)
+        central = QtWidgets.QWidget()
+        self.setCentralWidget(central)
+        layout = QtWidgets.QVBoxLayout(central)
+
+        # Ação
+        self.act_sair = QtGui.QAction("Sair", self)
+        self.act_sair.setShortcut("Ctrl+Q")
+        self.act_sair.setStatusTip("Fecha a aplicação")
+        self.act_sair.triggered.connect(self.close)
+
+        # Menu
+        menu = self.menuBar().addMenu("&Arquivo")
+        menu.addAction(self.act_sair)
+
+        # Toolbar
+        tb = self.addToolBar("Principal")
+        tb.addAction(self.act_sair)
+
+        # Status bar
+        self.statusBar().showMessage("Pronto")</pre>
+      <h3>Áreas da QMainWindow</h3>
+      <pre>Menu Bar (topo)
+ToolBars (topo/lados)
+Dock Widgets (lados)
+Central Widget (centro)  &lt;- obrigatório
+Status Bar (rodapé)</pre>
+      <h3>Dock / status</h3>
+      <pre>dock = QtWidgets.QDockWidget("Painel", self)
+dock.setWidget(QtWidgets.QListWidget())
+self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, dock)
+self.statusBar().showMessage("Salvo", 3000) # 3s</pre>
+    </section>
+
+    <section class="card">
+      <h2>11. Diálogos e mensagens</h2>
+      <h3>QMessageBox</h3>
+      <pre>QtWidgets.QMessageBox.information(self, "Info", "Ok!")
+QtWidgets.QMessageBox.warning(self, "Atenção", "Verifique.")
+QtWidgets.QMessageBox.critical(self, "Erro", "Falhou.")
+QtWidgets.QMessageBox.about(self, "Sobre", "Meu app 1.0")
+
+resp = QtWidgets.QMessageBox.question(
+    self, "Confirmar", "Deseja sair?",
+    QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+    QtWidgets.QMessageBox.No)
+if resp == QtWidgets.QMessageBox.Yes:
+    self.close()</pre>
+      <h3>Arquivos e entrada</h3>
+      <pre>arq, _ = QtWidgets.QFileDialog.getOpenFileName(
+    self, "Abrir", "", "CSV (*.csv);;Todos (*.*)")
+arqs, _ = QtWidgets.QFileDialog.getOpenFileNames(...)
+pasta = QtWidgets.QFileDialog.getExistingDirectory(self, "Pasta")
+salvar, _ = QtWidgets.QFileDialog.getSaveFileName(
+    self, "Salvar", "dados.csv", "CSV (*.csv)")
+
+texto, ok = QtWidgets.QInputDialog.getText(
+    self, "Nome", "Digite seu nome:")
+num, ok = QtWidgets.QInputDialog.getInt(
+    self, "Idade", "Idade:", 18, 0, 120)
+item, ok = QtWidgets.QInputDialog.getItem(
+    self, "Cor", "Escolha:", ["Azul","Verde"], 0, False)</pre>
+      <h3>QDialog customizado</h3>
+      <pre>dlg = QtWidgets.QDialog(self)
+dlg.setWindowTitle("Config")
+layout = QtWidgets.QVBoxLayout(dlg)
+layout.addWidget(QtWidgets.QLabel("..."))
+btns = QtWidgets.QDialogButtonBox(
+    QtWidgets.QDialogButtonBox.Ok |
+    QtWidgets.QDialogButtonBox.Cancel)
+btns.accepted.connect(dlg.accept)
+btns.rejected.connect(dlg.reject)
+layout.addWidget(btns)
+if dlg.exec():  # modal
+    print("OK")</pre>
+    </section>
+
+    <section class="card">
+      <h2>12. Inputs e formulários</h2>
+      <h3>QLineEdit</h3>
+      <pre>line = QtWidgets.QLineEdit()
+line.setPlaceholderText("email@exemplo.com")
+line.setText("valor"); line.text(); line.clear()
+line.setMaxLength(50)
+line.setReadOnly(True)
+line.setEchoMode(QtWidgets.QLineEdit.Password)
+# sinais: textChanged(str), editingFinished(), returnPressed()</pre>
+      <h3>QComboBox</h3>
+      <pre>cb = QtWidgets.QComboBox()
+cb.addItem("Brasil")
+cb.addItems(["EUA", "Portugal"])
+cb.setCurrentIndex(0)
+cb.currentText(); cb.currentIndex()
+cb.setEditable(True)
+# sinais: currentTextChanged(str), currentIndexChanged(int)</pre>
+      <h3>QSpinBox / QDoubleSpinBox</h3>
+      <pre>sp = QtWidgets.QSpinBox()
+sp.setRange(0, 100); sp.setValue(10); sp.setSuffix(" kg")
+sp.setSingleStep(5)
+
+dp = QtWidgets.QDoubleSpinBox()
+dp.setRange(0.0, 9999.99); dp.setDecimals(2); dp.setPrefix("R$ ")</pre>
+      <h3>Check / Radio / Group</h3>
+      <pre>chk = QtWidgets.QCheckBox("Ativo")
+chk.setChecked(True)
+chk.toggled.connect(lambda v: print(v))
+
+r1 = QtWidgets.QRadioButton("A")
+r2 = QtWidgets.QRadioButton("B")
+r1.setChecked(True)
+group = QtWidgets.QButtonGroup(self)
+group.addButton(r1); group.addButton(r2)</pre>
+    </section>
+    <section class="card">
+      <h2>13. Listas, tabelas e árvores</h2>
+      <h3>QListWidget (simples)</h3>
+      <pre>lw = QtWidgets.QListWidget()
+lw.addItem("Item 1")
+lw.addItems(["A", "B", "C"])
+lw.currentItem().text()
+lw.takeItem(lw.currentRow())  # remove
+# sinal: currentRowChanged(int), itemClicked(QListWidgetItem)</pre>
+      <h3>QTableWidget (simples)</h3>
+      <pre>tw = QtWidgets.QTableWidget(3, 2) # linhas, colunas
+tw.setHorizontalHeaderLabels(["Nome", "Idade"])
+tw.setItem(0, 0, QtWidgets.QTableWidgetItem("Ana"))
+tw.setItem(0, 1, QtWidgets.QTableWidgetItem("30"))
+tw.item(0, 0).text()
+tw.rowCount(); tw.columnCount()
+tw.insertRow(tw.rowCount())
+tw.removeRow(tw.currentRow())
+# sinal: cellClicked(row, col), itemChanged(item)</pre>
+      <h3>QTreeWidget (simples)</h3>
+      <pre>tree = QtWidgets.QTreeWidget()
+tree.setHeaderLabels(["Nome", "Tipo"])
+root = QtWidgets.QTreeWidgetItem(["src", "pasta"])
+root.addChild(QtWidgets.QTreeWidgetItem(["main.py", "arquivo"]))
+tree.addTopLevelItem(root)
+tree.expandAll()</pre>
+      <h3>Dica</h3>
+      <p class="small">Use widgets <code>*Widget</code> para casos simples. Para dados grandes/complexos, use <strong>Model/View</strong> (<code>QTableView</code> + modelo).</p>
+    </section>
+
+    <section class="card">
+      <h2>14. Model/View (QtWidgets)</h2>
+      <h3>Conceito</h3>
+      <pre>Dados (Model)  &lt;-&gt;  View (QTableView/QListView/QTreeView)
+                     ^
+                 Delegate (edição/renderização)</pre>
+      <h3>Modelos prontos</h3>
+      <pre># Arquivos
+model = QtWidgets.QFileSystemModel()
+model.setRootPath(QtCore.QDir.rootPath())
+view = QtWidgets.QTreeView()
+view.setModel(model)
+view.setRootIndex(model.index("/home"))
+
+# Dados padrão
+model = QtGui.QStandardItemModel(0, 2)
+model.setHorizontalHeaderLabels(["Nome", "Valor"])
+model.appendRow([
+    QtGui.QStandardItem("A"),
+    QtGui.QStandardItem("10")
+])
+table = QtWidgets.QTableView()
+table.setModel(model)</pre>
+      <h3>Seleção</h3>
+      <pre>sel = table.selectionModel()
+idxs = sel.selectedIndexes()
+for idx in idxs:
+    print(idx.row(), idx.column(), idx.data())</pre>
+      <h3>QAbstractTableModel (custom)</h3>
+      <pre>class MyModel(QtCore.QAbstractTableModel):
+    def rowCount(self, parent=None): return len(self.rows)
+    def columnCount(self, parent=None): return len(self.headers)
+    def data(self, index, role=QtCore.Qt.DisplayRole):
+        if role == QtCore.Qt.DisplayRole:
+            return self.rows[index.row()][index.column()]
+    def headerData(self, section, orient, role):
+        if role == QtCore.Qt.DisplayRole and orient == QtCore.Qt.Horizontal:
+            return self.headers[section]</pre>
+    </section>
+
+    <section class="card">
+      <h2>15. Estilo com QSS (Qt Style Sheets)</h2>
+      <h3>Aplicar</h3>
+      <pre># Em um widget
+btn.setStyleSheet("background: #2563eb; color: white;")
+
+# Na aplicação inteira
+app.setStyleSheet("""
+QPushButton { background: #2563eb; color: white; padding: 8px; }
+QPushButton:hover { background: #1d4ed8; }
+QPushButton:pressed { background: #1e40af; }
+QLineEdit { border: 1px solid #94a3b8; padding: 6px; }
+QLineEdit:focus { border: 1px solid #2563eb; }
+""")</pre>
+      <h3>Seletores</h3>
+      <pre>QPushButton { }            /* por tipo */
+#meuBotao { }              /* por objectName */
+QPushButton#salvar { }     /* tipo + objectName */
+QDialog QPushButton { }    /* descendente */
+QPushButton:disabled { }   /* estado */
+QPushButton:hover { }
+QPushButton:checked { }</pre>
+      <h3>Definir objectName</h3>
+      <pre>btn = QtWidgets.QPushButton("Salvar")
+btn.setObjectName("salvar")
+btn.setStyleSheet("#salvar { background: green; }")</pre>
+      <h3>Propriedades comuns</h3>
+      <pre>color; background-color; border; border-radius;
+padding; margin; font-size; font-weight; min-height;
+max-width;</pre>
+      <div class="note">QSS parece CSS, mas não é CSS completo. Consulte "Qt Style Sheets Reference" na docs.</div>
+    </section>
+
+    <section class="card">
+      <h2>16. Ícones, imagens e recursos</h2>
+      <h3>Ícone / imagem</h3>
+      <pre>btn.setIcon(QtGui.QIcon("icon.png"))
+self.setWindowIcon(QtGui.QIcon("app.png"))
+
+pix = QtGui.QPixmap("foto.png")
+label.setPixmap(pix.scaled(200, 200,
+    QtCore.Qt.KeepAspectRatio,
+    QtCore.Qt.SmoothTransformation))
+label.setScaledContents(True)</pre>
+      <h3>Ícones padrão do tema</h3>
+      <pre>icon = self.style().standardIcon(
+    QtWidgets.QStyle.SP_DialogSaveButton)
+btn.setIcon(icon)</pre>
+      <h3>Fontes e cores</h3>
+      <pre>font = QtGui.QFont("Arial", 14)
+font.setBold(True)
+label.setFont(font)
+label.setStyleSheet("color: #1d4ed8;")</pre>
+      <h3>Qt Resource System (.qrc)</h3>
+      <pre># resources.qrc
+&lt;RCC&gt;&lt;qresource prefix="/icons"&gt;
+  &lt;file&gt;save.png&lt;/file&gt;
+&lt;/qresource&gt;&lt;/RCC&gt;
+
+# compilar
+pyside6-rcc resources.qrc -o resources_rc.py
+# usar
+import resources_rc
+icon = QtGui.QIcon(":/icons/save.png")</pre>
+    </section>
+    <section class="card">
+      <h2>17. QPainter (desenho 2D)</h2>
+      <h3>Desenhar no paintEvent</h3>
+      <pre>class Canvas(QtWidgets.QWidget):
+    def paintEvent(self, event):
+        p = QtGui.QPainter(self)
+        p.setRenderHint(QtGui.QPainter.Antialiasing)
+
+        pen = QtGui.QPen(QtGui.QColor("blue"), 2)
+        p.setPen(pen)
+        p.setBrush(QtGui.QColor("#dbeafe"))
+
+        p.drawRect(20, 20, 120, 80)
+        p.drawEllipse(180, 20, 80, 80)
+        p.drawLine(20, 140, 260, 140)
+        p.drawText(20, 170, "Olá Qt")
+
+        p.end()  # opcional (RAII)</pre>
+      <h3>Usos comuns</h3>
+      <ul>
+        <li>Gráficos customizados</li>
+        <li>Sobreposição de marca d'água</li>
+        <li>Widgets personalizados</li>
+        <li>Desenhar em <code>QPixmap/QImage</code></li>
+      </ul>
+      <h3>Desenhar em imagem</h3>
+      <pre>img = QtGui.QImage(400, 300, QtGui.QImage.Format_ARGB32)
+img.fill(QtCore.Qt.white)
+p = QtGui.QPainter(img)
+p.drawText(50, 50, "Render")
+p.end()
+img.save("saida.png")</pre>
+    </section>
+
+    <section class="card">
+      <h2>18. Timers e tarefas atrasadas</h2>
+      <h3>QTimer.singleShot</h3>
+      <pre># Executa uma vez após 2 segundos
+QtCore.QTimer.singleShot(2000, self.executar)</pre>
+      <h3>QTimer repetitivo</h3>
+      <pre>self.timer = QtCore.QTimer(self)
+self.timer.setInterval(1000)  # ms
+self.timer.timeout.connect(self.tick)
+self.timer.start()
+# self.timer.stop()
+
+@QtCore.Slot()
+def tick(self):
+    print("1 segundo")</pre>
+      <h3>Processar eventos (evitar em geral)</h3>
+      <pre># Em loops longos (último recurso):
+QtWidgets.QApplication.processEvents()
+# Melhor: use QThread / QTimer / QtConcurrent.</pre>
+      <div class="note"><strong>Não bloqueie a UI</strong> com <code>time.sleep()</code> na thread principal. Use timer ou thread.</div>
+    </section>
+
+    <section class="card">
+      <h2>19. Threads e concorrência</h2>
+      <h3>Regra de ouro</h3>
+      <p>Não atualize widgets a partir de outra thread. Use <strong>signals</strong> para comunicar resultado à UI.</p>
+      <h3>Worker + QThread (padrão)</h3>
+      <pre>class Worker(QtCore.QObject):
+    finished = QtCore.Signal(object)
+    error = QtCore.Signal(str)
+
+    @QtCore.Slot()
+    def run(self):
+        try:
+            result = tarefa_pesada()
+            self.finished.emit(result)
+        except Exception as e:
+            self.error.emit(str(e))
+
+# na UI
+self.thread = QtCore.QThread(self)
+self.worker = Worker()
+self.worker.moveToThread(self.thread)
+self.thread.started.connect(self.worker.run)
+self.worker.finished.connect(self.on_done)
+self.worker.finished.connect(self.thread.quit)
+self.worker.finished.connect(self.worker.deleteLater)
+self.thread.finished.connect(self.thread.deleteLater)
+self.thread.start()</pre>
+      <h3>QRunnable / QThreadPool</h3>
+      <pre>class Job(QtCore.QRunnable):
+    def run(self):
+        # trabalho pesado
+        ...
+
+pool = QtCore.QThreadPool.globalInstance()
+pool.start(Job())</pre>
+      <h3>QtConcurrent (alto nível)</h3>
+      <pre># para tarefas simples; combine com QFutureWatcher
+from PySide6 import QtConcurrent
+# uso depende do caso; bom para map/run.</pre>
+    </section>
+
+    <section class="card">
+      <h2>20. Arquivos, settings, clipboard</h2>
+      <h3>QSettings (persistir config)</h3>
+      <pre>s = QtCore.QSettings("MinhaEmpresa", "MeuApp")
+s.setValue("janela/largura", 800)
+s.setValue("tema", "dark")
+largura = s.value("janela/largura", 640, type=int)
+tema = s.value("tema", "light", type=str)</pre>
+      <h3>QFile / QFileInfo</h3>
+      <pre>f = QtCore.QFile("dados.txt")
+if f.open(QtCore.QIODevice.ReadOnly | QtCore.QIODevice.Text):
+    data = bytes(f.readAll()).decode("utf-8")
+    f.close()
+
+info = QtCore.QFileInfo("dados.txt")
+info.exists(); info.fileName(); info.suffix(); info.size()</pre>
+      <h3>QStandardPaths</h3>
+      <pre>docs = QtCore.QStandardPaths.writableLocation(
+    QtCore.QStandardPaths.DocumentsLocation)
+home = QtCore.QStandardPaths.writableLocation(
+    QtCore.QStandardPaths.HomeLocation)</pre>
+      <h3>Clipboard</h3>
+      <pre>cb = QtWidgets.QApplication.clipboard()
+cb.setText("copiado")
+texto = cb.text()</pre>
+    </section>
+    <section class="card">
+      <h2>21. Qt Designer / .ui / recursos</h2>
+      <h3>Ferramentas</h3>
+      <pre>pyside6-designer      # desenhar UI visualmente
+pyside6-uic form.ui -o ui_form.py
+pyside6-rcc resources.qrc -o resources_rc.py
+pyside6-lupdate ...   # i18n (traduções)
+pyside6-lrelease ...</pre>
+      <h3>Carregar .ui em runtime</h3>
+      <pre>from PySide6.QtUiTools import QUiLoader
+from PySide6.QtCore import QFile
+
+loader = QUiLoader()
+file = QFile("form.ui")
+file.open(QFile.ReadOnly)
+window = loader.load(file)
+file.close()
+window.show()</pre>
+      <h3>Usar .ui compilado (recomendado)</h3>
+      <pre># pyside6-uic main.ui -o ui_main.py
+from ui_main import Ui_MainWindow
+
+class Main(QtWidgets.QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
+        self.ui.pushButton.clicked.connect(self.on_click)</pre>
+      <div class="note">Para aprender a mecânica, comece no código. Depois use Designer para telas grandes.</div>
+    </section>
+
+    <section class="card">
+      <h2>22. Banco, rede, web, multimídia</h2>
+      <h3>QtSql (básico)</h3>
+      <pre>from PySide6 import QtSql
+db = QtSql.QSqlDatabase.addDatabase("QSQLITE")
+db.setDatabaseName("app.db")
+if not db.open():
+    print(db.lastError().text())
+q = QtSql.QSqlQuery()
+q.exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT)")
+q.prepare("INSERT INTO users(name) VALUES(?)")
+q.addBindValue("Ana")
+q.exec()</pre>
+      <h3>QtNetwork (HTTP)</h3>
+      <pre>from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
+from PySide6.QtCore import QUrl
+mgr = QNetworkAccessManager(self)
+req = QNetworkRequest(QUrl("https://api.exemplo.com"))
+reply = mgr.get(req)
+reply.finished.connect(lambda: print(reply.readAll()))</pre>
+      <h3>WebEngine</h3>
+      <pre>from PySide6.QtWebEngineWidgets import QWebEngineView
+view = QWebEngineView()
+view.load(QUrl("https://www.python.org"))
+view.show()</pre>
+      <h3>Multimídia (player)</h3>
+      <pre>from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PySide6.QtMultimediaWidgets import QVideoWidget
+player = QMediaPlayer()
+audio = QAudioOutput()
+player.setAudioOutput(audio)
+video = QVideoWidget()
+player.setVideoOutput(video)
+player.setSource(QUrl.fromLocalFile("video.mp4"))
+player.play()</pre>
+    </section>
+
+    <section class="card">
+      <h2>23. QtCore essenciais</h2>
+      <table>
+        <tr><th>Classe</th><th>Uso</th></tr>
+        <tr><td><code>QObject</code></td><td>Base, parent/child, signals/slots</td></tr>
+        <tr><td><code>QTimer</code></td><td>Agendar execução</td></tr>
+        <tr><td><code>QThread</code></td><td>Thread</td></tr>
+        <tr><td><code>QSettings</code></td><td>Configurações persistentes</td></tr>
+        <tr><td><code>QFile / QDir</code></td><td>Arquivos e diretórios</td></tr>
+        <tr><td><code>QFileInfo</code></td><td>Metadados de arquivo</td></tr>
+        <tr><td><code>QUrl</code></td><td>URLs locais/remotas</td></tr>
+        <tr><td><code>QDate / QTime / QDateTime</code></td><td>Data e hora</td></tr>
+        <tr><td><code>QPoint / QSize / QRect</code></td><td>Geometria</td></tr>
+        <tr><td><code>QMargins</code></td><td>Margens</td></tr>
+        <tr><td><code>QMimeData</code></td><td>Drag/drop e clipboard</td></tr>
+        <tr><td><code>QEvent</code></td><td>Base de eventos</td></tr>
+        <tr><td><code>QCoreApplication</code></td><td>App sem GUI</td></tr>
+        <tr><td><code>QProcess</code></td><td>Executar processos externos</td></tr>
+        <tr><td><code>QTranslator</code></td><td>Internacionalização</td></tr>
+        <tr><td><code>QPropertyAnimation</code></td><td>Animações</td></tr>
+        <tr><td><code>QRegularExpression</code></td><td>Regex</td></tr>
+      </table>
+      <h3>Exemplos rápidos</h3>
+      <pre>now = QtCore.QDateTime.currentDateTime()
+print(now.toString("yyyy-MM-dd HH:mm:ss"))
+
+url = QtCore.QUrl("https://example.com")
+url = QtCore.QUrl.fromLocalFile("/tmp/a.txt")</pre>
+    </section>
+
+    <section class="card">
+      <h2>24. QtGui essenciais</h2>
+      <table>
+        <tr><th>Classe</th><th>Uso</th></tr>
+        <tr><td><code>QIcon</code></td><td>Ícone</td></tr>
+        <tr><td><code>QPixmap</code></td><td>Imagem para tela</td></tr>
+        <tr><td><code>QImage</code></td><td>Imagem para processamento</td></tr>
+        <tr><td><code>QFont</code></td><td>Fonte</td></tr>
+        <tr><td><code>QColor</code></td><td>Cor</td></tr>
+        <tr><td><code>QPainter</code></td><td>Desenho 2D</td></tr>
+        <tr><td><code>QPen / QBrush</code></td><td>Contorno / preenchimento</td></tr>
+        <tr><td><code>QCursor</code></td><td>Cursor do mouse</td></tr>
+        <tr><td><code>QKeySequence</code></td><td>Atalhos</td></tr>
+        <tr><td><code>QAction</code></td><td>Ação (menu/toolbar/atalho)</td></tr>
+        <tr><td><code>QPalette</code></td><td>Paleta de cores</td></tr>
+        <tr><td><code>QDesktopServices</code></td><td>Abrir URL/arquivo no SO</td></tr>
+        <tr><td><code>QGuiApplication</code></td><td>App GUI (sem widgets)</td></tr>
+        <tr><td><code>QShortcut</code></td><td>Atalho de teclado</td></tr>
+      </table>
+      <h3>Atalhos e ações</h3>
+      <pre>act = QtGui.QAction("Salvar", self)
+act.setShortcut(QtGui.QKeySequence.Save) # Ctrl+S
+act.triggered.connect(self.save)
+
+# ou QShortcut
+QtGui.QShortcut(QtGui.QKeySequence("Ctrl+F"), self, self.buscar)
+
+QtGui.QDesktopServices.openUrl(
+    QtCore.QUrl("https://doc.qt.io/qtforpython-6/"))</pre>
+    </section>
+    <section class="card">
+      <h2>25. QApplication e comportamento</h2>
+      <h3>App</h3>
+      <pre>app = QtWidgets.QApplication(sys.argv)
+app.setApplicationName("MeuApp")
+app.setOrganizationName("MinhaEmpresa")
+app.setStyle("Fusion")          # estilo
+sys.exit(app.exec())            # event loop</pre>
+      <h3>Args / instância</h3>
+      <pre>args = app.arguments()
+app2 = QtWidgets.QApplication.instance() # já existente</pre>
+      <h3>Sair / encerrar</h3>
+      <pre>QtWidgets.QApplication.quit()
+# ou
+self.close()  # fecha janela; app sai se for a última</pre>
+      <h3>Info de tela</h3>
+      <pre>screen = app.primaryScreen()
+size = screen.availableGeometry()
+print(size.width(), size.height())</pre>
+      <h3>Estilo global</h3>
+      <pre>app.setFont(QtGui.QFont("Segoe UI", 10))
+app.setWindowIcon(QtGui.QIcon("app.png"))</pre>
+    </section>
+
+    <section class="card">
+      <h2>26. Padrões úteis (cookbook)</h2>
+      <h3>Atualizar UI a partir de dados</h3>
+      <pre>def mostrar_cliente(self, c):
+    self.ui.nome.setText(c["nome"])
+    self.ui.idade.setValue(c["idade"])</pre>
+      <h3>Validar formulário</h3>
+      <pre>nome = self.line_nome.text().strip()
+if not nome:
+    QtWidgets.QMessageBox.warning(self, "Erro", "Nome obrigatório")
+    self.line_nome.setFocus()
+    return</pre>
+      <h3>Confirmar ação</h3>
+      <pre>if QtWidgets.QMessageBox.question(self, "Excluir", "Confirma?") == QtWidgets.QMessageBox.Yes:
+    excluir()</pre>
+      <h3>Abrir segunda janela</h3>
+      <pre>self.dlg = ConfigDialog(self)  # guarde referência!
+self.dlg.show()  # não modal
+# ou
+self.dlg.exec()  # modal</pre>
+      <h3>Separar lógica de UI</h3>
+      <pre># ruim: tudo no slot
+# bom:
+def calcular_total(itens): ...    # lógica pura/testável
+
+@Slot()
+def on_calcular(self):
+    total = calcular_total(self.itens)
+    self.label.setText(str(total))</pre>
+    </section>
+
+    <section class="card">
+      <h2>27. Empacotamento / deploy</h2>
+      <h3>Opções</h3>
+      <pre># PyInstaller (popular)
+pip install pyinstaller
+pyinstaller --noconsole --onefile main.py
+
+# pyside6-deploy (ferramenta do projeto)
+pyside6-deploy main.py</pre>
+      <h3>Cuidados</h3>
+      <ul>
+        <li>Inclua arquivos de dados/imagens (ou use <code>.qrc</code>).</li>
+        <li>Teste em máquina limpa/virtual.</li>
+        <li>Build para cada SO no próprio SO (Windows/Linux/macOS).</li>
+        <li>Use caminhos relativos robustos (<code>Path(__file__).parent</code>).</li>
+      </ul>
+      <h3>Caminho de recurso no bundle</h3>
+      <pre>from pathlib import Path
+BASE = Path(__file__).resolve().parent
+icon = BASE / "assets" / "icon.png"</pre>
+    </section>
+
+    <section class="card">
+      <h2>28. Erros comuns / dicas</h2>
+      <ul>
+        <li><strong>Janela some imediatamente:</strong> objeto sem referência (ex.: <code>dlg = Dialog(); dlg.show()</code> local). Guarde em <code>self.dlg</code>.</li>
+        <li><strong>UI trava:</strong> tarefa pesada na thread principal. Use <code>QThread</code>/<code>QTimer</code>.</li>
+        <li><strong>connect não funciona:</strong> passou <code>func()</code> em vez de <code>func</code>.</li>
+        <li><strong>Esqueceu <code>super().__init__()</code>:</strong> widget não inicializa corretamente.</li>
+        <li><strong>Não chamou <code>show()</code>:</strong> janela criada mas invisível.</li>
+        <li><strong>Sem <code>app.exec()</code>:</strong> programa encerra sem event loop.</li>
+        <li><strong>self.layout = ...:</strong> sobrescreve método <code>layout()</code>. Prefira <code>main_layout</code>.</li>
+        <li><strong>Atualizar UI de thread secundária:</strong> use signal/slot.</li>
+        <li><strong>Sinal customizado:</strong> deve ser atributo de classe que herda <code>QObject</code>.</li>
+        <li><strong>Lambda em loop:</strong> capture valor com argumento padrão <code>i=i</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card span-2">
+      <h2>29. Mapa rápido de classes PySide6 (visão ampla)</h2>
+      <div class="two-col">
+        <p><strong>QtWidgets (UI):</strong> QApplication, QWidget, QMainWindow, QDialog, QFrame, QLabel, QPushButton, QToolButton, QRadioButton, QCheckBox, QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox, QFontComboBox, QDateEdit, QTimeEdit, QDateTimeEdit, QSlider, QDial, QProgressBar, QScrollBar, QKeySequenceEdit, QListWidget, QTableWidget, QTreeWidget, QListView, QTableView, QTreeView, QColumnView, QHeaderView, QTabWidget, QStackedWidget, QToolBox, QMdiArea, QDockWidget, QScrollArea, QSplitter, QGroupBox, QMenuBar, QMenu, QToolBar, QStatusBar, QMessageBox, QFileDialog, QColorDialog, QFontDialog, QInputDialog, QWizard, QSystemTrayIcon, QCalendarWidget, QLCDNumber.</p>
+        <p><strong>Layouts:</strong> QVBoxLayout, QHBoxLayout, QGridLayout, QFormLayout, QStackedLayout, QSpacerItem, QSizePolicy, QLayoutItem.</p>
+        <p><strong>QtCore:</strong> QObject, Signal, Slot, Property, QTimer, QThread, QThreadPool, QRunnable, QCoreApplication, QEventLoop, QEvent, QMimeData, QUrl, QDir, QFile, QFileInfo, QIODevice, QTextStream, QDataStream, QSettings, QStandardPaths, QDate, QTime, QDateTime, QTimeZone, QLocale, QPoint, QPointF, QSize, QSizeF, QRect, QRectF, QMargins, QRegularExpression, QSortFilterProxyModel, QAbstractItemModel, QAbstractTableModel, QAbstractListModel, QModelIndex, QByteArray, QProcess, QLibraryInfo, QSysInfo.</p>
+        <p><strong>QtGui:</strong> QGuiApplication, QIcon, QPixmap, QImage, QMovie, QPainter, QPen, QBrush, QColor, QFont, QFontMetrics, QPalette, QCursor, QKeySequence, QAction, QShortcut, QStandardItemModel, QStandardItem, QDesktopServices, QClipboard, QPainterPath, QTransform, QWindow, QScreen.</p>
+        <p><strong>QtSql:</strong> QSqlDatabase, QSqlQuery, QSqlQueryModel, QSqlTableModel, QSqlRelationalTableModel, QSqlError, QSqlRecord.</p>
+        <p><strong>QtNetwork:</strong> QNetworkAccessManager, QNetworkRequest, QNetworkReply, QTcpSocket, QUdpSocket, QTcpServer, QHostAddress.</p>
+        <p><strong>Outros:</strong> QtPrintSupport (QPrinter, QPrintDialog), QtSvg/QtSvgWidgets (QSvgRenderer, QSvgWidget), QtCharts (QChart, QChartView, séries), QtWebEngineWidgets (QWebEngineView), QtMultimedia (QMediaPlayer, QAudioOutput, QMediaCaptureSession), QtMultimediaWidgets (QVideoWidget), QtQml/QtQuick (QQmlApplicationEngine, QQuickView), QtPdf/QtPdfWidgets, QtSerialPort, QtBluetooth, QtPositioning, QtStateMachine, QtTest (QTest).</p>
+      </div>
+      <p class="small"><strong>Nota honesta:</strong> PySide6 espelha grande parte do Qt 6. Não cabe "literalmente tudo" em uma folha, mas este mapa + as seções acima cobrem o núcleo que você vai usar na maioria das aplicações desktop.</p>
+    </section>
+
+    <section class="card span-2">
+      <h2>30. Modelo mental / fluxo de desenvolvimento</h2>
+      <pre>1) Crie o app          -> app = QApplication(sys.argv)
+2) Crie janela/widget  -> class MyWidget(QWidget) / QMainWindow
+3) Monte widgets       -> botões, labels, inputs, tabelas...
+4) Organize layout     -> QVBoxLayout / QHBoxLayout / QGridLayout / QFormLayout
+5) Conecte sinais      -> button.clicked.connect(self.metodo)
+6) Implemente slots    -> def metodo(self): ... atualizar UI / chamar lógica
+7) Mostre              -> window.show()
+8) Rode event loop     -> sys.exit(app.exec())
+
+Regra prática:
+  UI (widgets) -> Signal -> Slot -> lógica/dados -> atualiza UI
+
+Para crescer:
+  - Separe lógica da UI
+  - Use QMainWindow para apps maiores
+  - Use Model/View para tabelas grandes
+  - Use QThread para tarefas lentas
+  - Use QSettings para persistir preferências
+  - Use Qt Designer quando a tela ficar complexa</pre>
+      <h3>Links oficiais</h3>
+      <ul>
+        <li>Documentação Qt for Python 6: https://doc.qt.io/qtforpython-6/</li>
+        <li>Módulos: https://doc.qt.io/qtforpython-6/PySide6/QtCore/index.html (e QtGui/QtWidgets...)</li>
+        <li>Tutorial Widgets: https://doc.qt.io/qtforpython-6/tutorials/basictutorial/widgets.html</li>
+        <li>Signals &amp; Slots: https://doc.qt.io/qtforpython-6/tutorials/basictutorial/signals_and_slots.html</li>
+        <li>Qt Widgets overview: https://doc.qt.io/qt-6/qtwidgets-index.html</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <footer>
+    <strong>PySide6 Cheat Sheet</strong> — criado para estudo e consulta rápida. Modelo inspirado em cheat sheet compacto (categorias + exemplos curtos).
+    Para detalhes completos de cada classe/método, use a documentação oficial: <code>https://doc.qt.io/qtforpython-6/</code>.
+  </footer>
+</body>
+</html>
